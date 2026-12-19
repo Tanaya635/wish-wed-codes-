@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Clickable WishWed UX concept for guest contributions, couple funds, and operations.">
+  <title>WishWed — UX prototype</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas:#FAF8F5; --surface:#FFFFFF; --surface-soft:#F1EEE8;
+      --ink:#1F2421; --muted:#58625D; --border:#D7D2C8;
+      --primary:#1E5948; --primary-hover:#164437; --terra:#984832; --marigold:#E6C36A;
+      --success:#286243; --success-bg:#EEF5EE; --warning:#735000; --warning-bg:#FFF4D8;
+      --danger:#9B3030; --danger-bg:#FCEDEC; --info:#536172;
+      --r-sm:8px; --r-md:12px; --r-lg:18px; --r-xl:26px; --pill:999px;
+      --shadow:0 22px 70px rgba(31,36,33,.18);
+    }
+    * { box-sizing:border-box }
+    body { margin:0; color:var(--ink); background:var(--canvas); font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif }
+    button,input,select,textarea { font:inherit }
+    button { min-height:48px; border:0; cursor:pointer }
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:3px solid #A87434; outline-offset:3px }
+    a { color:var(--primary) }
+    .shell { max-width:1240px; margin:auto; padding:20px 28px 56px }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:6px 0 20px; border-bottom:1px solid var(--border) }
+    .brand { display:flex; align-items:center; gap:11px; font-weight:750; letter-spacing:-.03em }
+    .brand-mark { width:38px;height:38px;border-radius:13px;background:var(--primary);color:white;display:grid;place-items:center;font:22px Georgia,serif }
+    .brand small { display:block;color:var(--muted);font-size:12px;font-weight:500;letter-spacing:0 }
+    .tabs { display:flex; gap:6px; padding:4px; background:var(--surface-soft); border-radius:var(--pill) }
+    .tab { padding:0 18px; border-radius:var(--pill); background:transparent; color:var(--muted); font-weight:650 }
+    .tab[aria-selected="true"] { background:var(--surface); color:var(--ink); box-shadow:0 1px 3px #00000012 }
+    .demo-tag { font-size:12px; color:var(--muted); padding:6px 10px; border:1px solid var(--border); border-radius:var(--pill); white-space:nowrap }
+    main { padding-top:28px }
+    .page-head { display:flex; align-items:end; justify-content:space-between; gap:20px; margin:8px 0 24px }
+    .eyebrow { margin:0 0 7px; color:var(--primary); font-size:12px; font-weight:750; letter-spacing:.1em; text-transform:uppercase }
+    h1,h2,h3,p { margin-top:0 }
+    h1,h2,.serif { font-family:Georgia,"Times New Roman",serif; font-weight:500; letter-spacing:-.025em }
+    h1 { margin-bottom:8px; font-size:clamp(30px,5vw,48px); line-height:1.08 }
+    h2 { margin-bottom:10px; font-size:28px; line-height:1.2 }
+    h3 { margin-bottom:7px; font-size:17px; line-height:1.3 }
+    .muted { color:var(--muted) }
+    .small { font-size:13px }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 20px; border-radius:var(--pill); font-weight:700; text-decoration:none; transition:background .15s,transform .15s }
+    .btn:hover { transform:translateY(-1px) }
+    .primary { background:var(--primary); color:white }
+    .primary:hover { background:var(--primary-hover) }
+    .secondary { background:white; color:var(--primary); border:1px solid var(--primary) }
+    .quiet { background:var(--surface-soft); color:var(--ink) }
+    .danger { background:var(--danger-bg);color:var(--danger) }
+    .text-btn { background:transparent;color:var(--primary);padding:0 10px;font-weight:700 }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg); padding:22px }
+    .hero { position:relative; overflow:hidden; border-radius:var(--r-xl); padding:34px; color:#fff; background:linear-gradient(120deg,#183F35 0%,#1E5948 62%,#37715D 100%); min-height:220px; display:flex; align-items:end }
+    .hero::after { content:""; position:absolute; width:290px;height:290px;right:-45px;top:-130px;border:1px solid #ffffff24;border-radius:50%;box-shadow:0 0 0 36px #ffffff0a,0 0 0 75px #ffffff08 }
+    .hero-content { position:relative;z-index:1;max-width:650px }
+    .hero .eyebrow { color:#F1D99B }
+    .hero h1 { font-size:clamp(34px,6vw,56px) }
+    .hero p { max-width:570px;margin:10px 0 0;color:#F4F3EE; }
+    .hero-meta { display:flex;gap:12px;align-items:center;color:#E7E9E2;font-size:14px }
+    .hero-meta span+span::before { content:"·";margin-right:12px;color:#C4CFCA }
+    .section-row { display:flex;justify-content:space-between;align-items:end;gap:18px;margin:34px 0 16px }
+    .section-row h2 { margin:0 }
+    .wish-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px }
+    .wish-card { padding:20px;display:flex;flex-direction:column;min-height:276px }
+    .wish-top { display:flex;justify-content:space-between;align-items:start;gap:10px }
+    .wish-icon { width:42px;height:42px;border-radius:14px;background:#F5EBDD;display:grid;place-items:center;font-size:20px }
+    .badge { display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:3px 10px;border-radius:var(--pill);font-size:12px;font-weight:700;white-space:nowrap }
+    .badge::before { content:"";width:7px;height:7px;border-radius:50%;background:currentColor }
+    .b-open { color:var(--info);background:var(--surface-soft) }
+    .b-progress { color:var(--primary);background:#EAF2EE }
+    .b-funded { color:var(--success);background:var(--success-bg) }
+    .b-pending { color:var(--warning);background:var(--warning-bg) }
+    .b-closed { color:#535A58;background:#ECEAE6 }
+    .wish-title { margin:14px 0 3px;font:21px/1.2 Georgia,serif }
+    .wish-copy { margin:0 0 18px;color:var(--muted);font-size:13px }
+    .money-row { display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums }
+    .money-row strong { font-size:14px }
+    .money-row span { color:var(--muted);font-size:13px }
+    .progress { height:8px;background:var(--surface-soft);border-radius:var(--pill);overflow:hidden;margin:9px 0 7px }
+    .progress span { height:100%;display:block;background:var(--primary);border-radius:inherit }
+    .wish-bottom { margin-top:auto;padding-top:15px;display:flex;justify-content:space-between;align-items:center;gap:10px }
+    .wish-bottom .btn { min-height:44px;padding:0 16px }
+    .privacy-note { margin:20px auto 0;text-align:center;color:var(--muted);font-size:13px }
+    .note-icon { color:var(--primary);margin-right:5px }
+    .grid-2 { display:grid;grid-template-columns:1.4fr 1fr;gap:18px }
+    .dashboard-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px }
+    .metric { padding:18px }
+    .metric-label { color:var(--muted);font-size:13px;font-weight:650 }
+    .metric-value { margin:8px 0 3px;font-size:26px;font-weight:750;letter-spacing:-.04em;font-variant-numeric:tabular-nums }
+    .metric-note { color:var(--muted);font-size:12px }
+    .table-wrap { overflow:auto }
+    table { width:100%;border-collapse:collapse;font-size:14px }
+    th,td { text-align:left;padding:13px 10px;border-bottom:1px solid var(--border);vertical-align:middle }
+    th { color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase }
+    td:last-child,th:last-child { text-align:right }
+    .profile-status { display:flex;gap:12px;align-items:center;padding:14px;border-radius:var(--r-md);background:var(--success-bg) }
+    .status-icon { flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:white;color:var(--success);font-weight:800 }
+    .bundle-card { display:flex;justify-content:space-between;align-items:center;gap:20px;background:#F4EADF;border:1px solid #E5D3BC }
+    .bundle-price { font-size:22px;font-weight:750;white-space:nowrap }
+    .admin-grid { display:grid;grid-template-columns:1fr 1fr;gap:18px }
+    .list-row { display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--border) }
+    .list-row:last-child { border-bottom:0 }
+    .row-title { font-weight:700 }
+    .row-sub { color:var(--muted);font-size:13px }
+    .pill-tabs { display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px }
+    .pill { border:1px solid var(--border);background:white;color:var(--muted);padding:0 14px;min-height:40px;border-radius:var(--pill);font-size:13px;font-weight:650 }
+    .pill.active { border-color:var(--primary);background:#EAF2EE;color:var(--primary) }
+    .notice { padding:14px 16px;border-radius:var(--r-md);background:var(--warning-bg);color:var(--warning);font-size:14px }
+    .hidden { display:none!important }
+    .modal-backdrop { position:fixed;inset:0;z-index:20;background:#12251f75;display:grid;place-items:center;padding:18px }
+    .dialog { width:min(620px,100%);max-height:min(90vh,820px);overflow:auto;background:var(--surface);border-radius:24px;box-shadow:var(--shadow);padding:24px }
+    .dialog-head { display:flex;justify-content:space-between;align-items:start;gap:20px;margin-bottom:16px }
+    .dialog-head h2 { margin:2px 0 4px;font-size:25px }
+    .close { width:44px;height:44px;border-radius:50%;background:var(--surface-soft);color:var(--ink);font-size:22px }
+    .field-label { display:block;font-weight:700;font-size:14px;margin:14px 0 7px }
+    .input-wrap { display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:var(--r-md);padding:0 14px;background:white;min-height:54px }
+    .input-wrap span { font-weight:700;color:var(--muted) }
+    input[type=number],select,textarea { width:100%;border:1px solid var(--border);border-radius:var(--r-md);background:white;color:var(--ink);padding:12px 14px;min-height:50px }
+    .input-wrap input { min-height:50px;padding:0;border:0;outline:0;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums }
+    .amount-chips { display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px }
+    .choice { display:flex;gap:12px;align-items:start;padding:14px;border:1px solid var(--border);border-radius:var(--r-md);cursor:pointer;margin:9px 0 }
+    .choice:has(input:checked) { border:2px solid var(--primary);background:#F3F7F4;padding:13px }
+    .choice input { width:20px;height:20px;margin:2px 0 0;accent-color:var(--primary) }
+    .allocation { padding:14px 16px;background:var(--surface-soft);border-radius:var(--r-md);margin:12px 0 }
+    .allocation-line { display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-variant-numeric:tabular-nums }
+    .allocation-line.total { border-top:1px solid var(--border);margin-top:5px;padding-top:10px;font-weight:750 }
+    .fee-line { color:var(--muted);font-size:14px }
+    .dialog-actions { display:flex;justify-content:space-between;gap:10px;margin-top:18px }
+    .dialog-actions .btn { flex:1 }
+    .pay-methods { display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0 }
+    .method { background:white;border:1px solid var(--border);border-radius:var(--r-md);padding:10px 6px;min-height:52px;font-weight:650 }
+    .method.active { border:2px solid var(--primary);color:var(--primary);background:#F3F7F4 }
+    .success-panel { text-align:center;padding:18px 8px }
+    .success-mark { width:64px;height:64px;border-radius:50%;background:var(--success-bg);color:var(--success);display:grid;place-items:center;margin:0 auto 15px;font-size:32px }
+    .keepsake { background:#F4EADF;border-radius:20px;padding:22px;text-align:center;margin:16px 0;color:var(--ink) }
+    .keepsake .serif { font-size:27px;margin-bottom:4px }
+    .keepsake-note { border-top:1px solid #D8C8B3;margin-top:14px;padding-top:12px;color:#424A45;font-style:italic }
+    .toast { position:fixed;z-index:30;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:13px 18px;border-radius:var(--pill);box-shadow:var(--shadow);max-width:calc(100% - 24px);text-align:center }
+    footer { padding:28px 0 0;text-align:center;color:var(--muted);font-size:12px }
+    @media (max-width:860px) {
+      .wish-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+      .dashboard-grid { grid-template-columns:repeat(2,1fr) }
+      .grid-2 { grid-template-columns:1fr }
+    }
+    @media (max-width:620px) {
+      .shell { padding:14px 16px 36px }
+      .topbar { align-items:start;flex-wrap:wrap }
+      .topbar-right { width:100%;display:flex;justify-content:space-between;align-items:center }
+      .tabs { width:100%;justify-content:space-between }
+      .tab { flex:1;padding:0 8px;font-size:13px }
+      .hero { padding:24px 20px;min-height:240px }
+      .hero-meta { flex-wrap:wrap;gap:4px 10px }
+      .wish-grid,.admin-grid { grid-template-columns:1fr }
+      .page-head { align-items:start;flex-direction:column }
+      .bundle-card { align-items:start;flex-direction:column }
+      .bundle-card .btn { width:100% }
+      .card { padding:18px }
+      .dialog { align-self:end;border-radius:24px 24px 0 0;max-height:93vh;padding:20px }
+      .modal-backdrop { padding:0 }
+      .dialog-actions { flex-direction:column-reverse }
+      .dialog-actions .btn { width:100% }
+    }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important;transition:none!important;animation:none!important } }
+    body.force-mobile { background:#E8E4DC }
+    body.force-mobile .shell { max-width:430px;min-height:100vh;padding:12px 14px 30px;background:var(--canvas);box-shadow:0 0 0 1px #00000012 }
+    body.force-mobile .topbar { align-items:start;flex-wrap:wrap }
+    body.force-mobile .topbar .tabs { width:100%;justify-content:space-between }
+    body.force-mobile .topbar .tab { flex:1;padding:0 6px;font-size:12px }
+    body.force-mobile .wish-grid,body.force-mobile .admin-grid { grid-template-columns:1fr }
+    body.force-mobile .dashboard-grid { grid-template-columns:repeat(2,1fr) }
+    body.force-mobile .grid-2 { grid-template-columns:1fr }
+    body.force-mobile .hero { padding:22px 18px;min-height:220px }
+    body.force-mobile .page-head { align-items:start;flex-direction:column }
+    body.force-mobile .bundle-card { align-items:start;flex-direction:column }
+    body.force-mobile .bundle-card .btn { width:100% }
+    .prototype-bar { display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--border);color:var(--muted);font-size:13px }
+    .prototype-bar label { display:flex;align-items:center;gap:8px;font-weight:650 }
+    .prototype-bar select { width:auto;min-height:40px;padding:6px 32px 6px 10px;font-size:13px }
+    .view-switch { display:flex;gap:4px;padding:3px;background:var(--surface-soft);border-radius:var(--pill) }
+    .view-switch button { min-height:36px;padding:0 12px;background:transparent;color:var(--muted);border-radius:var(--pill);font-size:12px;font-weight:700 }
+    .view-switch button[aria-pressed="true"] { color:var(--ink);background:white }
+    .state-note { padding:10px 14px;margin-top:12px;border-radius:var(--r-md);background:var(--warning-bg);color:var(--warning);font-size:13px }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">W</span><span>WishWed<small>Gifts that feel like you</small></span></div>
+      <nav class="tabs" aria-label="Prototype views">
+        <button class="tab" aria-selected="true" data-view="guest">Guest page</button>
+        <button class="tab" aria-selected="false" data-view="couple">Couple dashboard</button>
+        <button class="tab" aria-selected="false" data-view="ops">Operations</button>
+      </nav>
+      <div class="topbar-right"><span class="demo-tag">Interactive concept · sample data</span></div>
+    </header>
+
+    <div class="prototype-bar" aria-label="Prototype preview controls">
+      <label for="state-select">Preview state
+        <select id="state-select" onchange="setPreviewState(this.value)">
+          <option value="populated">Populated</option><option value="empty">Empty</option><option value="loading">Loading</option><option value="error">Payment failed</option>
+        </select>
+      </label>
+      <div class="view-switch" role="group" aria-label="Preview viewport">
+        <button type="button" aria-pressed="true" onclick="setViewport('wide',this)">Wide</button>
+        <button type="button" aria-pressed="false" onclick="setViewport('phone',this)">Phone</button>
+      </div>
+    </div>
+    <div id="state-note" class="state-note hidden" role="status" aria-live="polite"></div>
+
+    <main>
+      <section id="view-guest">
+        <div class="hero">
+          <div class="hero-content">
+            <p class="eyebrow">A little help with a lot of love</p>
+            <h1>Meera &amp; Aarav</h1>
+            <div class="hero-meta"><span>Celebrating together</span><span>Thank you for being part of our story</span></div>
+            <p>We’re building a home and planning a honeymoon. Pick a wish that feels right for you.</p>
+          </div>
+        </div>
+        <div class="section-row"><div><p class="eyebrow">Our wishlist</p><h2>What we’re wishing for</h2></div><span class="muted small">No account needed to give</span></div>
+        <div class="wish-grid" id="wish-grid"></div>
+        <p class="privacy-note"><span class="note-icon">◆</span> Your payment is handled securely. Your contact details are never shown on this page.</p>
+      </section>
+
+      <section id="view-couple" class="hidden">
+        <div class="page-head"><div><p class="eyebrow">Couple space</p><h1>Good morning, Meera &amp; Aarav</h1><p class="muted">Here’s where your wishes and gifts stand.</p></div><button class="btn secondary" onclick="setView('guest')">View public page</button></div>
+        <div class="dashboard-grid">
+          <div class="card metric"><div class="metric-label">Total gifted</div><div class="metric-value">₹1,26,000</div><div class="metric-note">Server-confirmed gifts</div></div>
+          <div class="card metric"><div class="metric-label">Pending settlement</div><div class="metric-value">₹18,000</div><div class="metric-note">With payment provider</div></div>
+          <div class="card metric"><div class="metric-label">Ready to withdraw</div><div class="metric-value">₹74,000</div><div class="metric-note">KYC verified</div></div>
+          <div class="card metric"><div class="metric-label">WishWed Wallet</div><div class="metric-value">₹2,000</div><div class="metric-note">Unallocated excess · provider balance</div></div>
+        </div>
+        <div class="grid-2">
+          <section class="card">
+            <div class="section-row" style="margin:0 0 10px"><div><p class="eyebrow">Live progress</p><h2>Your wishes</h2></div><button class="btn quiet" onclick="toast('Wish editor is represented as a concept in this prototype.')">Manage wishes</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Wish</th><th>Status</th><th>Progress</th></tr></thead><tbody>
+              <tr><td><strong>Honeymoon fund</strong><br><span class="small muted">₹1,20,000 target</span></td><td><span class="badge b-progress">In Progress</span></td><td>₹1,14,000</td></tr>
+              <tr><td><strong>Home setup</strong><br><span class="small muted">₹75,000 target</span></td><td><span class="badge b-funded">Fully Funded</span></td><td>₹75,000</td></tr>
+              <tr><td><strong>Kitchen essentials</strong><br><span class="small muted">₹14,000 target</span></td><td><span class="badge b-progress">In Progress</span></td><td>₹12,000</td></tr>
+            </tbody></table></div>
+          </section>
+          <div>
+            <section class="card" style="margin-bottom:16px">
+              <p class="eyebrow">Payout setup</p><h2>Everything is ready</h2>
+              <div class="profile-status"><span class="status-icon">✓</span><div><strong>KYC verified</strong><div class="small muted">Bank ending in 4821 · verified</div></div></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px"><span class="small muted">Estimated arrival: 2 business days</span><button class="btn primary" onclick="toast('Demo only: no withdrawal request was sent.')">Withdraw ₹74,000</button></div>
+            </section>
+            <section class="card bundle-card"><div><p class="eyebrow">More ways to make it yours</p><h3>Wedding Bundle</h3><p class="small muted" style="margin:0">Custom themes, unlimited wishes, QR invites and thank-you tools.</p><div class="bundle-price">₹499 <span class="small muted">one time</span></div></div><button class="btn secondary" onclick="toast('Bundle preview · ₹499 one time. Demo only.')">Explore Bundle</button></section>
+          </div>
+        </div>
+        <section class="card" style="margin-top:18px"><div class="section-row" style="margin:0 0 8px"><div><p class="eyebrow">Notes from your people</p><h2>Recent messages</h2></div><button class="text-btn" onclick="toast('Message export is a Bundle tool.')">Export messages</button></div>
+          <div class="list-row"><div><div class="row-title">“Wishing you a lifetime of laughter.”</div><div class="row-sub">Priya · Honeymoon fund</div></div><span class="badge b-progress">Thanked</span></div>
+          <div class="list-row"><div><div class="row-title">“Best dance song: your first one!”</div><div class="row-sub">Anonymous · Kitchen essentials</div></div><span class="badge b-open">New</span></div>
+        </section>
+      </section>
+
+      <section id="view-ops" class="hidden">
+        <div class="page-head"><div><p class="eyebrow">Internal workspace</p><h1>Operations overview</h1><p class="muted">Review reports and reconcile provider activity.</p></div><span class="badge b-pending">2 need attention</span></div>
+        <div class="pill-tabs" role="tablist" aria-label="Operations sections"><button class="pill active" data-ops="reports">Reports <span>1</span></button><button class="pill" data-ops="payments">Payments &amp; settlements</button><button class="pill" data-ops="payouts">Payouts</button></div>
+        <div id="ops-reports" class="admin-grid">
+          <section class="card"><p class="eyebrow">Reported page</p><div class="list-row"><div><div class="row-title">Meera &amp; Aarav</div><div class="row-sub">Reported 22 minutes ago · “Suspicious link”</div></div><span class="badge b-pending">Review needed</span></div><p class="small muted" style="margin:16px 0">Review the public page and report details before taking action. Suspending stops new contributions.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" onclick="toast('Report marked for review. Audit event recorded in this demo.')">Mark reviewed</button><button class="btn danger" onclick="toast('Demo only: page suspension was not sent.')">Suspend page</button></div></section>
+          <section class="card"><p class="eyebrow">Review checklist</p><h2>Keep the record clear</h2><ul class="muted" style="padding-left:20px"><li>Check report context and page content.</li><li>Confirm whether the page can accept contributions.</li><li>Record the reason and the action taken.</li><li>Keep payment and moderation actions in the audit trail.</li></ul></section>
+        </div>
+        <section id="ops-payments" class="card hidden"><p class="eyebrow">Provider ledger</p><h2>Recent payment activity</h2><div class="table-wrap"><table><thead><tr><th>Reference</th><th>Couple</th><th>Wish</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody><tr><td>CF-•••8421</td><td>Meera &amp; Aarav</td><td>Honeymoon</td><td>₹10,000</td><td><span class="badge b-progress">Settled</span></td><td><button class="text-btn" onclick="toast('Ledger detail opened in this demo.')">View</button></td></tr><tr><td>CF-•••1903</td><td>Meera &amp; Aarav</td><td>Wallet remainder</td><td>₹2,000</td><td><span class="badge b-pending">Pending settlement</span></td><td><button class="text-btn" onclick="toast('Provider status refreshed in this demo.')">Refresh</button></td></tr></tbody></table></div></section>
+        <section id="ops-payouts" class="card hidden"><p class="eyebrow">Payout tracking</p><h2>Eligible withdrawals</h2><div class="table-wrap"><table><thead><tr><th>Couple</th><th>Amount</th><th>Destination</th><th>Estimate</th><th>Status</th></tr></thead><tbody><tr><td>Meera &amp; Aarav</td><td>₹74,000</td><td>Bank ending 4821</td><td>2 business days</td><td><span class="badge b-pending">Processing</span></td></tr></tbody></table></div></section>
+      </section>
+    </main>
+    <footer>WishWed UX concept · sample names and amounts · payments, KYC and withdrawals are not connected</footer>
+  </div>
+
+  <div id="modal" class="modal-backdrop hidden" role="presentation" onclick="if(event.target===this)closeModal()">
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-description">
+      <div class="dialog-head"><div><p class="eyebrow" id="dialog-step">Contribute to a wish</p><h2 id="dialog-title">Honeymoon fund</h2><p id="dialog-description" class="small muted">Choose an amount. No account needed.</p></div><button class="close" aria-label="Close dialog" onclick="closeModal()">×</button></div>
+      <div id="step-amount">
+        <label class="field-label" for="amount">Gift amount</label><div class="input-wrap"><span>₹</span><input id="amount" type="number" inputmode="numeric" min="1" step="1" value="10000" oninput="renderAllocation()"></div>
+        <div class="amount-chips"><button class="pill" onclick="setAmount(500)">₹500</button><button class="pill" onclick="setAmount(1000)">₹1,000</button><button class="pill" onclick="setAmount(5000)">₹5,000</button></div>
+        <p id="remaining-copy" class="small muted"></p>
+        <div id="overflow-box" class="hidden">
+          <span class="field-label">Where should the extra amount go?</span>
+          <label class="choice"><input type="radio" name="routing" value="choose" checked onchange="renderAllocation()"><span><strong>Choose a wish</strong><br><span class="small muted">Pick one other active wish.</span></span></label>
+          <div id="destination-wrap"><label class="field-label" for="destination">Send extra to</label><select id="destination" onchange="renderAllocation()"></select></div>
+          <label class="choice"><input type="radio" name="routing" value="auto" onchange="renderAllocation()"><span><strong>Let WishWed route it</strong><br><span class="small muted">We’ll fill other active wishes in the order shown on the page.</span></span></label>
+          <div id="allocation" class="allocation" aria-live="polite"></div>
+        </div>
+        <div id="total-box" class="allocation"></div>
+        <p class="small muted">WishWed service fee <strong>₹0</strong>. WishWed absorbs payment-processing fees.</p>
+        <div class="dialog-actions"><button class="btn quiet" onclick="closeModal()">Cancel</button><button id="continue-btn" class="btn primary" onclick="showPayment()">Continue to payment</button></div>
+      </div>
+      <div id="step-payment" class="hidden">
+        <div id="payment-allocation-summary" class="allocation"></div>
+        <p class="field-label">Choose payment method</p><div class="pay-methods"><button class="method active" onclick="selectMethod(this)">UPI</button><button class="method" onclick="selectMethod(this)">Card</button><button class="method" onclick="selectMethod(this)">Net banking</button></div>
+        <div class="notice">Demo only: no payment will be initiated and no funds will move.</div>
+        <div class="dialog-actions"><button class="btn quiet" onclick="showAmount()">Back</button><button class="btn primary" onclick="showPending()">Simulate pending</button><button class="btn primary" onclick="showSuccess()">Simulate success</button></div>
+      </div>
+      <div id="step-pending" class="hidden">
+        <div class="notice"><strong>Payment pending</strong><br>We haven’t added this gift yet. Check again when your payment app confirms it.</div>
+        <p class="small muted" style="margin-top:14px">No progress, badge, or keepsake is created until the server confirms payment success.</p>
+        <div class="dialog-actions"><button class="btn secondary" onclick="showAmount()">Try again</button><button class="btn quiet" onclick="closeModal()">Done</button></div>
+      </div>
+      <div id="step-success" class="hidden">
+        <div class="success-panel"><div class="success-mark" aria-hidden="true">✓</div><p class="eyebrow">Demo confirmation</p><h2>Thank you for the love</h2><p class="muted">This is a simulated success. No payment was made.</p></div>
+        <label class="field-label" for="note">Leave a note (optional)</label><textarea id="note" rows="3" placeholder="A favorite memory, marriage advice, or a song for the dance floor"></textarea>
+        <label class="choice"><input id="anonymous" type="checkbox"><span><strong>Display as Anonymous</strong><br><span class="small muted">Your name won’t appear publicly.</span></span></label>
+        <div class="keepsake"><p class="eyebrow">A little something to share</p><div class="serif">A gift for Meera &amp; Aarav</div><div id="keepsake-wish" class="small muted">For Honeymoon fund</div><div id="keepsake-note" class="keepsake-note hidden"></div></div>
+        <div class="dialog-actions"><button class="btn quiet" onclick="closeModal()">Close</button><button class="btn primary" onclick="makeKeepsake()">Create keepsake</button></div>
+      </div>
+    </section>
+  </div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script>
+    const wishes = [
+      {id:'honeymoon',icon:'✦',title:'Honeymoon fund',desc:'A few slow days by the sea after the celebrations.',target:120000,collected:114000},
+      {id:'home',icon:'⌂',title:'Home setup',desc:'Little things that will make our first home feel like ours.',target:75000,collected:75000},
+      {id:'kitchen',icon:'◌',title:'Kitchen essentials',desc:'A good start for all the meals we’ll make together.',target:14000,collected:12000}
+    ];
+    let selectedWish = wishes[0], currentModalStep = 'amount', toastTimer;
+    const inr = n => '₹' + Math.max(0,Math.round(n)).toLocaleString('en-IN');
+    const activeWishes = () => wishes.filter(w => w.id !== selectedWish.id && w.target > w.collected);
+    function status(w) { return w.collected >= w.target ? ['Fully Funded','b-funded'] : w.collected > 0 ? ['In Progress','b-progress'] : ['Available','b-open']; }
+    function renderWishes() {
+      const host=document.getElementById('wish-grid');
+      host.innerHTML=wishes.map(w=>{
+        const pct=Math.min(100,Math.round(w.collected/w.target*100)), remaining=Math.max(0,w.target-w.collected), [label,cls]=status(w);
+        return `<article class="card wish-card"><div class="wish-top"><span class="wish-icon" aria-hidden="true">${w.icon}</span><span class="badge ${cls}">${label}</span></div><h3 class="wish-title">${w.title}</h3><p class="wish-copy">${w.desc}</p><div class="money-row"><strong>${inr(w.collected)} collected</strong><span>${inr(remaining)} left</span></div><div class="progress" role="progressbar" aria-label="${w.title} funding progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div><div class="money-row"><span>of ${inr(w.target)}</span><span>${pct}%</span></div><div class="wish-bottom"><span class="small muted">${remaining ? 'Every amount helps' : 'This wish is complete'}</span>${remaining ? `<button class="btn primary" onclick="openContribute('${w.id}')">Contribute</button>` : '<span class="small muted">No longer accepting gifts</span>'}</div></article>`;
+      }).join('');
+    }
+    function setView(name) {
+      ['guest','couple','ops'].forEach(v=>document.getElementById('view-'+v).classList.toggle('hidden',v!==name));
+      document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.view===name)));
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function setViewport(size,button){
+      document.body.classList.toggle('force-mobile',size==='phone');
+      document.querySelectorAll('.view-switch button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    }
+    function setPreviewState(state){
+      const note=document.getElementById('state-note');
+      const copy={empty:'Empty state preview: a new couple sees a clear first-wish action; a guest sees only wishes the couple has published.',loading:'Loading state preview: preserve the page context and use labeled placeholders while data loads.',error:'Payment failure preview: no gift is counted. Show the provider reference when available and offer a safe retry.'};
+      note.textContent=copy[state]||'';note.classList.toggle('hidden',state==='populated');
+    }
+    document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+    document.querySelectorAll('[data-ops]').forEach(b=>b.addEventListener('click',()=>{
+      document.querySelectorAll('[data-ops]').forEach(x=>x.classList.toggle('active',x===b));
+      ['reports','payments','payouts'].forEach(x=>document.getElementById('ops-'+x).classList.toggle('hidden',x!==b.dataset.ops));
+    }));
+    function openContribute(id) {
+      selectedWish=wishes.find(w=>w.id===id); document.getElementById('dialog-title').textContent=selectedWish.title;
+      document.getElementById('amount').value=id==='honeymoon'?'10000':'5000';
+      const select=document.getElementById('destination');
+      select.innerHTML=activeWishes().map(w=>`<option value="${w.id}">${w.title} · ${inr(w.target-w.collected)} left</option>`).join('');
+      document.querySelector('input[name="routing"][value="choose"]').checked=true;
+      document.getElementById('modal').classList.remove('hidden'); document.body.style.overflow='hidden';
+      showAmount(); renderAllocation(); document.getElementById('amount').focus();
+    }
+    function closeModal(){document.getElementById('modal').classList.add('hidden');document.body.style.overflow='';}
+    function setAmount(n){document.getElementById('amount').value=n;renderAllocation();}
+    function allocationHtml() {
+      const amount=Math.max(0,Number(document.getElementById('amount').value)||0), remaining=Math.max(0,selectedWish.target-selectedWish.collected), base=Math.min(amount,remaining), excess=Math.max(0,amount-base);
+      const box=document.getElementById('overflow-box'); box.classList.toggle('hidden',excess<=0);
+      const route=document.querySelector('input[name="routing"]:checked')?.value||'choose';
+      document.getElementById('destination-wrap').classList.toggle('hidden',route!=='choose');
+      let rows=[{title:selectedWish.title,amount:base}], wallet=0;
+      if(excess>0) {
+        if(route==='choose') {
+          const target=wishes.find(w=>w.id===document.getElementById('destination').value)||activeWishes()[0];
+          const cap=target?Math.max(0,target.target-target.collected):0, placed=Math.min(excess,cap); if(target&&placed) rows.push({title:target.title,amount:placed}); wallet=excess-placed;
+        } else {
+          let left=excess;
+          activeWishes().forEach(w=>{const placed=Math.min(left,Math.max(0,w.target-w.collected));if(placed){rows.push({title:w.title,amount:placed});left-=placed;}});
+          wallet=left;
+        }
+      }
+      if(wallet>0) rows.push({title:'Couple’s WishWed Wallet',amount:wallet});
+      return {amount,base,excess,rows,wallet,route};
+    }
+    function renderAllocation(){
+      if(!selectedWish)return;
+      const remaining=Math.max(0,selectedWish.target-selectedWish.collected), data=allocationHtml();
+      document.getElementById('remaining-copy').textContent=`${inr(remaining)} remains on this wish. Choose a larger gift if you’d like to route the extra.`;
+      document.getElementById('total-box').innerHTML=`<div class="allocation-line"><span>Gift total</span><strong>${inr(data.amount)}</strong></div><div class="allocation-line fee-line"><span>WishWed service fee</span><span>₹0</span></div><div class="allocation-line total"><span>Total payable</span><span>${inr(data.amount)}</span></div>`;
+      if(data.excess>0) document.getElementById('allocation').innerHTML=`<strong>Allocation preview</strong>${data.rows.map(r=>`<div class="allocation-line"><span>${r.title}</span><strong>${inr(r.amount)}</strong></div>`).join('')}<p class="small muted" style="margin:8px 0 0">WishWed Wallet is the couple’s unsettled balance with the payment provider.</p>`;
+      else document.getElementById('allocation').innerHTML='';
+    }
+    function setStep(step,label) {
+      currentModalStep=step;
+      ['amount','payment','pending','success'].forEach(s=>document.getElementById('step-'+s).classList.toggle('hidden',s!==step));
+      document.getElementById('dialog-step').textContent=label;
+      document.getElementById('dialog-description').textContent=step==='amount'?'Choose an amount. No account needed.':step==='payment'?'Review your choice before continuing.':step==='success'?'A small thank-you from the couple.':'No funds have been counted.';
+      document.querySelector('.dialog').scrollTop=0;
+    }
+    function showAmount(){setStep('amount','Contribute to a wish');}
+    function showPayment(){
+      const d=allocationHtml(); if(d.amount<=0){toast('Enter an amount greater than ₹0.');return;}
+      const summary=d.rows.map(r=>`<div class="allocation-line"><span>${r.title}</span><strong>${inr(r.amount)}</strong></div>`).join('');
+      document.getElementById('payment-allocation-summary').innerHTML=`<strong>Before you pay</strong>${summary}<div class="allocation-line"><span>WishWed service fee</span><strong>₹0</strong></div><div class="allocation-line total"><span>Total payable</span><strong>${inr(d.amount)}</strong></div>`;
+      setStep('payment','Secure payment');
+    }
+    function showPending(){setStep('pending','Payment status');}
+    function showSuccess(){setStep('success','Gift confirmed · demo');document.getElementById('keepsake-wish').textContent='For '+selectedWish.title;}
+    function selectMethod(button){document.querySelectorAll('.method').forEach(x=>x.classList.toggle('active',x===button));}
+    function makeKeepsake(){
+      const note=document.getElementById('note').value.trim(), hidden=document.getElementById('anonymous').checked;
+      const box=document.getElementById('keepsake-note');
+      box.textContent=note?(hidden?'“'+note+'” · Anonymous':'“'+note+'”'):'';
+      box.classList.toggle('hidden',!note);toast('Keepsake preview updated. This is sample content.');
+    }
+    function toast(message){const el=document.getElementById('toast');el.textContent=message;el.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add('hidden'),3000);}
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('modal').classList.contains('hidden'))closeModal();});
+    renderWishes();
+  </script>
+</body>
+</html>
